@@ -429,3 +429,68 @@ SHOW INDEX FROM your_table_name;
 
 1. 查询优化器优化后的sql语句.
 
+## 查看锁的状态
+
+### performance_schema` 里的 `data_locks` 和 `data_lock_waits
+
+**查看当前所有锁（`data_locks`）**
+
+这条命令会列出当前数据库中所有**已授予（GRANTED）** 和**正在等待（WAITING）** 的锁。重点看几个字段：`LOCK_TYPE`（锁类型，如 RECORD）、`LOCK_MODE`（锁模式，如 X、S）、`LOCK_DATA`（锁定的索引值）、`LOCK_STATUS`（状态）。
+
+sql
+
+```
+SELECT * FROM performance_schema.data_locks\G
+```
+
+
+
+**2. 查看锁等待关系（`data_lock_waits`）**
+
+当发生锁等待时，这张表会清晰地显示**谁在等谁**。或者，也可以直接查询 `sys.innodb_lock_waits` 视图，它把事务信息关联好了，更易读。
+
+sql
+
+```
+-- 方式一：直接查询 performance_schema
+SELECT * FROM performance_schema.data_lock_waits\G
+
+-- 方式二：使用 sys 库的视图（推荐，信息更全面）
+SELECT * FROM sys.innodb_lock_waits\G
+```
+
+### 🔒 常用的 LOCK_TYPE 与 LOCK_MODE
+
+在你的截图中，`LOCK_TYPE` 只有 `TABLE` 和 `RECORD` 两种，这覆盖了最基础的粒度分类。
+
+| LOCK_TYPE    | 含义                             | 对应的常见 LOCK_MODE                                         |
+| ------------ | -------------------------------- | ------------------------------------------------------------ |
+| **`TABLE`**  | **表级锁**：锁的粒度是整个表。   | `IS`（意向共享）、`IX`（意向排他）、`S`（共享）、`X`（排他）、`AUTO_INC`（自增锁） |
+| **`RECORD`** | **行级锁**：锁的粒度是索引记录。 | `X,REC_NOT_GAP`（记录锁）、`X,GAP`（间隙锁）、`X`（临键锁，即Next-Key Lock）、`X,INSERT_INTENTION`（插入意向锁） |
+
+> **注意**：更详细的锁模式（如 `GAP`、`REC_NOT_GAP`）实际上是存储在 InnoDB 内部的 `LOCK_MODE` 或更底层的 `LOCK_TYPE` 定义中的，`performance_schema.data_locks` 表将它们整合在了一起展示。
+
+### 查询关联的SQL 方法一：最快捷——使用 `sys.innodb_lock_waits` 视图
+
+这是最直接、最推荐的方法。`sys` 库已经帮你封装好了复杂的关联查询，直接执行就能看到结果。
+
+sql
+
+```
+SELECT 
+    waiting_pid,
+    waiting_query,
+    blocking_pid,
+    blocking_query
+FROM sys.innodb_lock_waits\G
+```
+
+
+
+**结果解读**：
+
+- **`blocking_query`**：这就是**罪魁祸首**。它直接显示了正在阻塞别人的那条 SQL 语句。
+- `waiting_query`：这是正在被阻塞、苦苦等待的 SQL 语句。
+- `blocking_pid` / `waiting_pid`：分别是阻塞方和等待方的连接线程 ID。
+
+### 也可以通过performance_schema.data_locks的thread_id进行管理查询
