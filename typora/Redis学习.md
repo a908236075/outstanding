@@ -362,10 +362,40 @@ redis-cli --cluster fix 127.0.0.1:7000
 4. ### 跳跃表
 
    1. ZSet底层实现,用空间换取时间.实现有序集合键和集群节点中做内部数据结构.
+   
    2. 由zskipList和zskipNode组成,zskipList保存了表头节点,表尾节点和长度.node表示跳跃表节点.
+   
    3. 每个节点上不仅仅保存了数据对象,还保存了访问另外节点的指针,当访问数据的时候,不用按顺序进行遍历,而是根据指针在节点上快速的跳跃,花费很少的时间就能找到对象.
+   
    4. 数据结构![](.\picture\redis\跳跃链表的遍历.png)
-   4. ![image-20260310141713071](picture/Redis学习/image-20260310141713071.png)
+   
+   5. ![image-20260310141713071](picture/Redis学习/image-20260310141713071.png)
+   
+   6. 跳表（Skip List）就是为了解决这个问题：**给有序链表加多级索引，用 “空间换时间” 的思路，把查找、插入、删除的复杂度都降到 O (logn)，同时实现还比平衡树简单很多**。
+   
+   7. 二、跳表的结构本质（讲清楚 “分层”）
+   
+      直接说核心定义：
+   
+      > 跳表是一个**多层的有序链表**，最底层（第 0 层）是完整的有序链表，包含所有数据；越往上的层级，节点越少，相当于下层的 “抽样索引”。
+   
+      #### 结构的几个关键规则
+   
+      1. **每层都是有序链表**，元素按分值从小到大排列（Redis 里就是按 score 排序）。
+      2. **一个节点可以同时出现在多层里**：节点有一个 “层数” 属性，它会出现在第 0 层到第 N 层的所有链表里。
+      3. **查找从最高层开始**，利用高层索引快速缩小范围，逐层下降，最终在最底层找到目标。
+      4. 有一个**头节点（header）**，它的层数等于当前跳表的最大层数，每一层都指向该层的第一个节点。
+   
+      画个简化的逻辑图（你讲的时候可以随手画）：
+   
+      ```
+      第3层: header → 7 → null
+      第2层: header → 3 → 7 → null
+      第1层: header → 3 → 5 → 7 → 9 → null
+      第0层: header → 1 → 3 → 5 → 7 → 9 → 11 → null
+      ```
+   
+      > 比如找 9：从第 3 层出发，header→7，7 后面没了，下到第 2 层；7 后面没了，下到第 1 层；7→9，找到目标。不用从第 0 层一个个遍历。
    
 5. ### 整数集合
 
@@ -614,7 +644,41 @@ redis-cli --cluster fix 127.0.0.1:7000
 
 1. 使用空对象和bloomFilter解决.
    1. 空对象 当有请求到redis中,返回一个空对象.但是对于恶意攻击,每次都有一个新的key,不能有效的解决.
+   
    2. 通过bloomFilter过滤器判断是否存在key,如果没有直接返回空值,如果有就请求redis,如果这次不是误判,从redis取值返回,如果不存在则在请求mysql返回. 
+   
+   3. ~~~java
+      import org.redisson.Redisson;
+      import org.redisson.api.RBloomFilter;
+      import org.redisson.api.RedissonClient;
+      import org.redisson.config.Config;
+      
+      public class BloomFilterExample {
+          public static void main(String[] args) {
+              // 1. 初始化 Redisson 客户端
+              Config config = new Config();
+              config.useSingleServer().setAddress("redis://127.0.0.1:6379");
+              RedissonClient redisson = Redisson.create(config);
+      
+              // 2. 获取布隆过滤器对象
+              RBloomFilter<String> bloomFilter = redisson.getBloomFilter("user_filter");
+              
+              // 3. 初始化: 预计总数 1,000,000, 误判率 1% (只有第一次创建时需要调用)
+              bloomFilter.tryInit(1000000L, 0.01);
+      
+              // 4. 添加数据
+              bloomFilter.add("user:1001");
+      
+              // 5. 检查数据
+              boolean mightExist = bloomFilter.contains("user:1001"); // true
+              boolean notExist = bloomFilter.contains("user:9999");   // false
+      
+              redisson.shutdown();
+          }
+      }
+      ~~~
+   
+   2. 
 
 ## 缓存击穿
 
@@ -671,7 +735,7 @@ redis-cli --cluster fix 127.0.0.1:7000
 
 ![img](.\\picture\redis\最简单版本.png)
 
-​	这种方式虽然实现了分布式锁的功能，但有一个很明显的问题：没有给key设置过期时间，万一程序在发送delete命令释放锁之前宕机了，那么这个key就会永久的存储在Redis中了，其他客户端也永远获取不到这把锁了。
+​	这种方式虽然实现了分布式锁的功能，但有一个很明显的问题：**没有给key设置过期时间**，万一程序在发送delete命令释放锁之前宕机了，那么这个key就会永久的存储在Redis中了，其他客户端也永远获取不到这把锁了。
 
 **● 升级版本：设置key的过期时间**
 
@@ -687,7 +751,7 @@ redis-cli --cluster fix 127.0.0.1:7000
 
 ![img](.\\picture\redis\最简单版本2.png)
 
-​	这种方式虽然解决了一些问题，但却引来了另外一个问题：存在锁误删的情况，也就是把别人加的锁释放了。例如，client1获得锁之后开始执行业务处理，但业务处理耗时较长，超过了锁的过期时间，导致业务处理还没结束时，锁却过期自动删除了（相当于属于client1的锁被释放了），此时，client2就会获取到这把锁，然后执行自己的业务处理，也就在此时，client1的业务处理结束了，然后向Redis发送了delete  key的命令来释放锁，Redis接收到命令后，就直接将key删掉了，但此时这个key是属于client2的，所以，相当于client1把client2的锁给释放掉了：
+​	这种方式虽然解决了一些问题，但却引来了另外一个问题：**存在锁误删的情况，也就是把别人加的锁释放了**。例如，client1获得锁之后开始执行业务处理，但业务处理耗时较长，超过了锁的过期时间，导致业务处理还没结束时，锁却过期自动删除了（相当于属于client1的锁被释放了），此时，client2就会获取到这把锁，然后执行自己的业务处理，也就在此时，client1的业务处理结束了，然后向Redis发送了delete  key的命令来释放锁，Redis接收到命令后，就直接将key删掉了，但此时这个key是属于client2的，所以，相当于client1把client2的锁给释放掉了：
 
 ![img](.\\picture\redis\最简单版本3.png)
 
@@ -703,7 +767,7 @@ redis-cli --cluster fix 127.0.0.1:7000
 
 ![img](.\\picture\redis\升级版本2.png)
 
-​	二次升级后的方案看起来似乎已经没什么问题了，但其实不然。仔细分析流程后我们发现，判断锁是否属于当前线程和释放锁两个步骤并不是原子操作。正常来说，如果线程1通过get操作从Redis中得到的value是123，那么就会执行删除锁的操作，但假如在执行删除锁的动作之前，系统卡顿了几秒钟，恰好在这几秒钟内，key自动过期了，线程2就顺利获取到锁开始执行自己的逻辑了，此时，线程1卡顿恢复了，开始继续执行删除锁的动作，那么此时删除的还是线程2的锁。
+​	二次升级后的方案看起来似乎已经没什么问题了，但其实不然。仔细分析流程后我们发现，**判断锁是否属于当前线程和释放锁两个步骤并不是原子操作**。正常来说，如果线程1通过get操作从Redis中得到的value是123，那么就会执行删除锁的操作，但假如在执行删除锁的动作之前，系统卡顿了几秒钟，恰好在这几秒钟内，key自动过期了，线程2就顺利获取到锁开始执行自己的逻辑了，此时，线程1卡顿恢复了，开始继续执行删除锁的动作，那么此时删除的还是线程2的锁。
 
 ![img](.\\picture\redis\升级版本3.png)
 
