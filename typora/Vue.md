@@ -1760,5 +1760,101 @@ persons: [
 
 ![image-20220628125312802](picture/Vue/ee2733f56f5cb3ebdedf98545974b6a6c1c0cbea.png)
 
+<<<<<<< HEAD
 ## 组件的学习 官网
 
+=======
+## Vue2官网学习
+
+### [计算属性的 setter](https://v2.cn.vuejs.org/v2/guide/computed.html#计算属性的-setter)
+
+计算属性默认只有 getter，不过在需要时你也可以提供一个 setter：
+
+~~~js
+// ...
+computed: {
+  fullName: {
+    // getter
+    get: function () {
+      return this.firstName + ' ' + this.lastName
+    },
+    // setter
+    set: function (newValue) {
+      var names = newValue.split(' ')
+      this.firstName = names[0]
+      this.lastName = names[names.length - 1]
+    }
+  }
+}
+// ...
+~~~
+
+### v-show
+
+ `v-show` 不支持<template> ` 元素，也不支持 `v-else`。 
+
+ 一般来说，`v-if` 有更高的切换开销，而 `v-show` 有更高的初始渲染开销。因此，如果需要非常频繁地切换，则使用 `v-show` 较好；如果在运行时条件很少改变，则使用 `v-if` 较好。 
+
+ **不推荐**同时使用 `v-if` 和 `v-for`。请查阅[风格指南](https://v2.cn.vuejs.org/v2/style-guide/#避免-v-if-和-v-for-用在一起-必要)以获取更多信息。 
+
+而如果你的目的是有条件地跳过循环的执行，那么可以将 `v-if` 置于外层元素 (或 [`](https://v2.cn.vuejs.org/v2/guide/conditional.html#在-lt-template-gt-中配合-v-if-条件渲染一整组)) 上。如：
+
+```html
+<ul v-if="todos.length">
+  <li v-for="todo in todos">
+    {{ todo }}
+  </li>
+</ul>
+<p v-else>No todos left!</p>
+```
+
+### v-for
+
+~~~html
+<ul id="example-1">
+  <li v-for="item in items" :key="item.message">
+    {{ item.message }}
+  </li>
+</ul>
+
+<ul id="example-2">
+  <li v-for="(item, index) in items">
+    {{ parentMessage }} - {{ index }} - {{ item.message }}
+  </li>
+</ul>
+
+<div v-for="(value, name, index) in object">
+  {{ index }}. {{ name }}: {{ value }}
+</div>
+
+<div v-for="item of items"></div>
+
+var example1 = new Vue({
+  el: '#example-1',
+  data: {
+    items: [
+      { message: 'Foo' },
+      { message: 'Bar' }
+    ]
+  }
+})
+
+~~~
+
+#### 状态更新
+
+v-for 更新dom 树的时候不会匹配ID 进行渲染 最好手动绑定一个唯一值
+
+~~~html
+<div v-for="item in items" v-bind:key="item.id">
+  <!-- 内容 -->
+</div>
+~~~
+
+ 不要使用对象或数组之类的非基本类型值作为 `v-for` 的 `key`。请用字符串或数值类型的值。 
+
+ 由于 JavaScript 的限制，Vue **不能检测**数组和对象的变化。[深入响应式原理](https://v2.cn.vuejs.org/v2/guide/reactivity.html#检测变化的注意事项)中有相关的讨论。 
+
+## 事件绑定-表单
+
+ `v-model` 会忽略所有表单元素的 `value`、`checked`、`selected` attribute 的初始值而总是将 Vue 实例的数据作为数据来源。你应该通过 JavaScript 在组件的 `data` 选项中声明初始值 

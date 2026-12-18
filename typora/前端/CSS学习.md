@@ -250,3 +250,106 @@ a:hover {
 
 伪类是选择器的一种，它用于选择处于特定状态的元素，比如当它们是这一类型的第一个元素时，或者是当鼠标指针悬浮在元素上面的时候。它们表现得会像是你向你的文档的某个部分应用了一个类一样，帮你在你的标记文本中减少多余的类，让你的代码更灵活、更易于维护。
 
+## 伪类和伪元素
+
+只在选中或者悬浮的时候来改变显示的样子
+
+~~~css
+a:link,
+a:visited {
+  color: rebeccapurple;
+  font-weight: bold;
+}
+
+a:hover {
+  color: hotpink;
+}
+~~~
+
+## [后代选择器](https://developer.mozilla.org/zh-CN/docs/Learn_web_development/Core/Styling_basics/Combinators#后代选择器)
+
+**后代选择器**通常用单个空格（` `）字符来组合两个选择器。当第二个选择器匹配的元素存在一个祖先元素（父元素、祖父元素等）与第一个选择器匹配时，该元素就会被选中。通过这种方式组合出的选择器被称作*后代选择器*。
+
+~~~html
+<div class="box"><p>Text in .box</p></div>
+<p>Text not in .box</p>
+~~~
+
+~~~css
+.box p {
+  color: red;
+}
+~~~
+
+# 盒模型
+
+## [什么是 CSS 盒模型？](https://developer.mozilla.org/zh-CN/docs/Learn_web_development/Core/Styling_basics/Box_model#什么是_css_盒模型？)
+
+CSS 盒模型整体上适用于区块盒子，它定义了盒子的不同部分（外边距、边框、内边距和内容）如何协同工作，以创建一个在页面上可以看到的盒子。行内盒子使用的只是盒模型中定义的*部分*行为。
+
+为了增加复杂性，有一种标准盒模型和一种替代盒模型。默认情况下，浏览器使用标准盒模型。
+
+### [盒模型的各个部分](https://developer.mozilla.org/zh-CN/docs/Learn_web_development/Core/Styling_basics/Box_model#盒模型的各个部分)
+
+CSS 中组成一个区块盒子需要：
+
+- **内容盒子**：显示内容的区域；使用 [`inline-size`](https://developer.mozilla.org/zh-CN/docs/Web/CSS/Reference/Properties/inline-size) 和 [`block-size`](https://developer.mozilla.org/zh-CN/docs/Web/CSS/Reference/Properties/block-size) 或 [`width`](https://developer.mozilla.org/zh-CN/docs/Web/CSS/Reference/Properties/width) 和 [`height`](https://developer.mozilla.org/zh-CN/docs/Web/CSS/Reference/Properties/height) 等属性确定其大小。
+- **内边距盒子**：填充位于内容周围的空白处；使用 [`padding`](https://developer.mozilla.org/zh-CN/docs/Web/CSS/Reference/Properties/padding) 和相关属性确定其大小。
+- **边框盒子**：边框盒子包住内容和任何填充；使用 [`border`](https://developer.mozilla.org/zh-CN/docs/Web/CSS/Reference/Properties/border) 和相关属性确定其大小。
+- **外边距盒子**：外边距是最外层，其包裹内容、内边距和边框，作为该盒子与其他元素之间的空白；使用 [`margin`](https://developer.mozilla.org/zh-CN/docs/Web/CSS/Reference/Properties/margin) 和相关属性确定其大小。
+
+下图显示了这些层次：
+
+![盒模型示意图](picture/CSS学习/box-model-17975610763211.png)
+
+### [CSS 标准盒模型](https://developer.mozilla.org/zh-CN/docs/Learn_web_development/Core/Styling_basics/Box_model#css_标准盒模型)
+
+在标准盒模型中，如果在盒子上设置了 `inline-size` 和 `block-size`（或 `width` 和 `height`）属性值，这些值就定义了*内容盒子*的 `inline-size` 和 `block-size`（水平语言中为 `width` 和 `height`）。然后将任何内边距和边框添加到这些尺寸中，以获得盒子所占的总大小（见下图）。
+
+假设一个盒子的 CSS 如下：
+
+​          css                                                                  
+
+```css
+.box {
+  width: 350px;
+  height: 150px;
+  margin: 10px;
+  padding: 25px;
+  border: 5px solid black;
+}
+```
+
+方框*实际*占用的空间宽为 410px（350 + 25 + 25 + 5 + 5），高为 210px（150 + 25 + 25 + 5 + 5）。
+
+![显示使用标准盒模型时的盒子尺寸](picture/CSS学习/standard-box-model.png)
+
+**备注：**外边距不计入盒子的实际大小——当然，它影响盒子在页面上所占的总空间，但只影响盒子外的空间。盒子的面积止于边框，不会延伸到外边距中。
+
+~~~css
+.box {
+  border: 5px solid rebeccapurple;
+  background-color: lightgray;
+  padding: 40px;
+  margin: 40px;
+  width: 300px;
+  height: 150px;
+}
+
+.alternate {
+  box-sizing: borer-box;
+}
+~~~
+
+ ![使用 Firefox 开发者工具检查元素的盒模型](picture/CSS学习/box-model-devtools.png) 
+
+## [理解层叠](https://developer.mozilla.org/zh-CN/docs/Learn_web_development/Core/Styling_basics/Handling_conflicts#理解层叠)
+
+有三个因素需要考虑，根据重要性排序如下，后面的更重要：
+
+1. **资源顺序** 相同的设置 后面的属性会覆盖前面的属性
+2. **优先级** ID选择器>类选择器>属性选择器 ID在百分位上 最后以数字例如101进行比较.
+3. **重要程度** !impotent 最高优先
+
+>>>>>>> 043b5687af5b6f35d619ac7c71479b338c8f4370
+
