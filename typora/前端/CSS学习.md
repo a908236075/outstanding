@@ -353,3 +353,521 @@ CSS 中组成一个区块盒子需要：
 
 >>>>>>> 043b5687af5b6f35d619ac7c71479b338c8f4370
 
+## 定位
+
+### [相对定位](https://developer.mozilla.org/zh-CN/docs/Learn_web_development/Core/CSS_layout/Positioning#相对定位)
+
+相对定位是我们将要看的第一个位置类型。它与静态定位非常相似，占据在正常的文档流中，除了你仍然可以修改它的最终位置，包括让它与页面上的其他元素重叠。让我们继续并更新代码中的 `position` 属性：
+
+css复制
+
+```css
+position: relative;
+```
+
+如果你在此阶段保存并刷新，则结果根本不会发生变化。那么如何修改元素的位置呢？你需要使用[`top`](https://developer.mozilla.org/zh-CN/docs/Web/CSS/Reference/Properties/top)，[`bottom`](https://developer.mozilla.org/zh-CN/docs/Web/CSS/Reference/Properties/bottom)，[`left`](https://developer.mozilla.org/zh-CN/docs/Web/CSS/Reference/Properties/left)和[`right`](https://developer.mozilla.org/zh-CN/docs/Web/CSS/Reference/Properties/right)属性，我们将在下一节中解释。
+
+### [介绍 top、bottom、left 和 right](https://developer.mozilla.org/zh-CN/docs/Learn_web_development/Core/CSS_layout/Positioning#介绍_top、bottom、left_和_right)
+
+[`top`](https://developer.mozilla.org/zh-CN/docs/Web/CSS/Reference/Properties/top), [`bottom`](https://developer.mozilla.org/zh-CN/docs/Web/CSS/Reference/Properties/bottom), [`left`](https://developer.mozilla.org/zh-CN/docs/Web/CSS/Reference/Properties/left), 和 [`right`](https://developer.mozilla.org/zh-CN/docs/Web/CSS/Reference/Properties/right) 来精确指定要将定位元素移动到的位置。要尝试这样做，请在 CSS 中的 `.positioned` 规则中添加以下声明：
+
+~~~css
+top: 30px;
+left: 30px;
+~~~
+
+![image-20261218163221700](picture/CSS学习/image-20261218163221700.png)
+
+为什么它移动到底部和右边，但我们指定顶部和左边？听起来不合逻辑，但这只是相对定位工作的方式——你需要考虑一个看不见的力，推动定位的盒子的一侧，移动它的相反方向。所以例如，如果你指定 `top: 30px;`一个力推动框的顶部，使它向下移动 30px。
+
+### 绝对定位
+
+### 固定定位
+
+# 字符串
+
+## 各种方法
+
+~~~js
+// includes 
+const browserType = "mozilla";
+
+if (browserType.includes("zilla")) {
+  console.log("发现 zilla！");
+} else {
+  console.log("没有 zilla！");
+}
+
+// startsWith endsWith
+const browserType = "mozilla";
+
+if (browserType.startsWith("zilla")) {
+  console.log("以 zilla 开头！");
+} else {
+  console.log("**不**以 zilla 开头！");
+}
+// indexof
+const tagline = "MDN - Resources for developers, by developers";
+console.log(tagline.indexOf("developers")); // 20
+// 截取 slice
+const browserType = "mozilla";
+console.log(browserType.slice(1, 4)); // "ozi"
+// 转换大小写
+const radData = "My NaMe Is MuD";
+console.log(radData.toLowerCase());
+console.log(radData.toUpperCase());
+// 替换 replace
+const browserType = "mozilla";
+const updated = browserType.replace("moz", "van");
+
+console.log(updated); // "vanilla"
+console.log(browserType); // "mozilla"
+~~~
+
+# 数组
+
+## 有用的方法
+
+~~~js
+let myData = "Manchester,London,Liverpool,Birmingham,Leeds,Carlisle";
+let myArray = myData.split(",");
+let myNewString = myArray.join(",");
+
+let dogNames = ["Rocket", "Flash", "Bella", "Slugger"];
+dogNames.toString(); //Rocket,Flash,Bella,Slugger
+
+// 添加元素 
+var newLength = myArray.push("Bristol");
+// 从数组中删除最后一个元素的话直接使用 pop() 就可以。例如：
+myArray.pop();
+// unshift() 和 shift() 从功能上与 push() 和 pop() 完全相同，只是它们分别作用于数组的开始，而不是结尾。
+~~~
+
+# 函数
+
+## 基本语法
+
+~~~javascript
+// 给函数一个默认值
+function hello(name = "克里斯") {
+  console.log(`你好，${name}！`);
+}
+
+hello("阿里"); // 你好，阿里！
+hello(); // 你好，克里斯！
+~~~
+
+## [匿名函数和箭头函数](https://developer.mozilla.org/zh-CN/docs/Learn_web_development/Core/Scripting/Functions#匿名函数和箭头函数)
+
+### 匿名函数
+
+~~~js
+function myFunction() {
+  alert("你好");
+}
+
+(function () {
+  alert("你好");
+});
+
+~~~
+
+~~~js
+function logKey(event) {
+  console.log(`You pressed "${event.key}".`);
+}
+
+textBox.addEventListener("keydown", logKey);
+
+// 你可以将一个匿名函数传入 addEventListener()，而不是定义一个单独的 logKey() 函数：
+
+textBox.addEventListener("keydown", function (event) {
+  console.log(`You pressed "${event.key}".`);
+});
+~~~
+
+### 箭头函数
+
+~~~js
+// 如果你传递这样一个匿名函数，你可以使用另一种形式，即箭头函数。你可以用 (event) => 来代替 function(event)：
+extBox.addEventListener("keydown", (event) => {
+  console.log(`You pressed "${event.key}".`);
+});
+// 如果函数只接受一个参数，可以省略参数周围的括号：
+textBox.addEventListener("keydown", event => {
+  console.log(`You pressed "${event.key}".`);
+});
+~~~
+
+最后，如果函数只包含一行 `return` 语句，也可以省略圆括号和 `return` 关键字，隐式地返回表达式。在下面的示例中，我们使用 `Array` 的 [`map()`](https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Global_Objects/Array/map) 方法将原始数组中的每个值加倍：
+
+~~~js
+const originals = [1, 2, 3];
+
+const doubled = originals.map(item => item * 2);
+
+console.log(doubled); // [2, 4, 6]
+~~~
+
+# 事件
+
+## 使用 addEventListener() 绑定事件
+
+~~~html
+<button>改变颜色</button>
+~~~
+
+~~~js
+
+const btn = document.querySelector("button");
+
+function random(number) {
+  return Math.floor(Math.random() * (number + 1));
+}
+
+btn.addEventListener("click", () => {
+  const rndCol = `rgb(${random(255)}, ${random(255)}, ${random(255)})`;
+  document.body.style.backgroundColor = rndCol;
+});
+// 移除
+// tn.removeEventListener("click", changeBackground);
+~~~
+
+### [事件处理器属性](https://developer.mozilla.org/zh-CN/docs/Learn_web_development/Core/Scripting/Events#事件处理器属性)
+
+可以触发事件的对象（如按钮）通常也有属性，其名称是 `on`，后面是事件的名称。例如，元素有一个属性 `onclick`。这被称为*事件处理器属性*。为了监听事件，你可以将处理函数分配给该属性。
+
+~~~js
+const btn = document.querySelector("button");
+
+function random(number) {
+  return Math.floor(Math.random() * (number + 1));
+}
+
+btn.onclick = () => {
+  const rndCol = `rgb(${random(255)}, ${random(255)}, ${random(255)})`;
+  document.body.style.backgroundColor = rndCol;
+};
+~~~
+
+你也可以将处理器属性分配给具名函数：
+
+~~~js
+const btn = document.querySelector("button");
+
+function random(number) {
+  return Math.floor(Math.random() * (number + 1));
+}
+
+function bgChange() {
+  const rndCol = `rgb(${random(255)}, ${random(255)}, ${random(255)})`;
+  document.body.style.backgroundColor = rndCol;
+}
+
+btn.onclick = bgChange;
+~~~
+
+### 内联事件处理器——不要使用
+
+~~~html
+<button onclick="bgChange()">按下我</button>
+
+<button onclick="alert('你好，这是来自旧式事件处理器的一条消息');">
+  按下我
+</button>
+~~~
+
+~~~js
+function bgChange() {
+  const rndCol = `rgb(${random(255)}, ${random(255)}, ${random(255)})`;
+  document.body.style.backgroundColor = rndCol;
+}
+~~~
+
+你不应该使用这些属性——它们被认为是不好的做法。如果你正在做一些非常快速的事情，使用事件处理器属性可能看起来很容易，但它们很快就会变得无法管理和低效。
+
+首先，把你的 HTML 和你的 JavaScript 混在一起不是一个好主意，因为它变得难以阅读。把你的 JavaScript 分开是一个好的做法，如果它在一个单独的文件中，你可以把它应用到多个 HTML 文档中
+
+# 事件冒泡
+
+## 冒泡顺序
+
+- 最先触发按钮上的单击事件
+- 然后是按钮的父元素（`<div>` 元素）
+- 然后是 `<div>` 的父元素（`<body>` 元素）
+
+我们可以这样描述：事件从被点击的最里面的元素**冒泡**而出。
+
+### [使用 stopPropagation() 修复问题](https://developer.mozilla.org/zh-CN/docs/Learn_web_development/Core/Scripting/Event_bubbling#使用_stoppropagation_修复问题)
+
+[`Event`](https://developer.mozilla.org/zh-CN/docs/Web/API/Event) 对象有一个可用的函数，叫做 [`stopPropagation()`](https://developer.mozilla.org/zh-CN/docs/Web/API/Event/stopPropagation)，当在一个事件处理器中调用时，可以防止事件向任何其他元素传递。
+
+~~~js
+const btn = document.querySelector("button");
+const box = document.querySelector("div");
+const video = document.querySelector("video");
+
+btn.addEventListener("click", () => box.classList.remove("hidden"));
+
+video.addEventListener("click", (event) => {
+  event.stopPropagation();
+  video.play();
+});
+
+box.addEventListener("click", () => box.classList.add("hidden"));
+~~~
+
+### [事件捕获](https://developer.mozilla.org/zh-CN/docs/Learn_web_development/Core/Scripting/Event_bubbling#事件捕获)
+
+事件传播的另一种形式是*事件捕获*。这就像事件冒泡，但顺序是相反的：事件不是先在最内层的目标元素上发生，然后在连续较少的嵌套元素上发生，而是先在*最小嵌套*元素上发生，然后在连续更多的嵌套元素上发生，直到达到目标。	
+
+事件捕获默认是禁用的，你需要在 `addEventListener()` 的 `capture` 选项中启用它。
+
+~~~js
+const output = document.querySelector("#output");
+function handleClick(e) {
+  output.textContent += `你在 ${e.currentTarget.tagName} 元素上进行了点击\n`;
+}
+
+const container = document.querySelector("#container");
+const button = document.querySelector("button");
+
+document.body.addEventListener("click", handleClick, { capture: true });
+container.addEventListener("click", handleClick, { capture: true });
+button.addEventListener("click", handleClick);
+~~~
+
+### 事件委托
+
+在这种做法中，当我们想在用户与大量的子元素中的任何一个互动时运行一些代码时，我们在它们的父元素上设置事件监听器，让发生在它们身上的事件冒泡到它们的父元素上，而不必在每个子元素上单独设置事件监听器。
+
+# 对象基础
+
+## [括号表示法](https://developer.mozilla.org/zh-CN/docs/Learn_web_development/Core/Scripting/Object_basics#括号表示法)
+
+另外一种访问对象属性的方式是使用括号表示法（bracket notation），下方所示的[点表示法](https://developer.mozilla.org/zh-CN/docs/Learn_web_development/Core/Scripting/Object_basics#点表示法)：
+
+~~~js
+person.age;
+person.name.first;
+~~~
+
+可以使用如下所示的括号表示法替代：
+
+~~~js
+person["age"];
+person["name"]["first"];
+~~~
+
+**点表示法通常优于括号表示法，因为它更简洁且更易于阅读**,然而，在某些情况下你必须使用括号。例如，如果对象属性名称保存在变量中，则不能使用点表示法访问该值，但可以使用括号表示法访问该值。
+
+~~~js
+const person = {
+  name: ["Bob", "Smith"],
+  age: 32,
+};
+
+function logProperty(propertyName) {
+  console.log(person[propertyName]);
+}
+
+logProperty("name");
+// ["Bob", "Smith"]
+logProperty("age");
+// 32
+~~~
+
+# DOM脚本简介
+
+## 获取元素
+
+[`Document.querySelector()`](https://developer.mozilla.org/zh-CN/docs/Web/API/Document/querySelector) 是推荐的现代方法,
+
+对于获取元素引用，还有一些更旧的方法，如：
+
+- [`Document.getElementById()`](https://developer.mozilla.org/zh-CN/docs/Web/API/Document/getElementById)，选择一个 `id` 属性值已知的元素，例如 `<p id="myId">My paragraph</p>`。ID 作为参数传递给函数，即 `const elementRef = document.getElementById('myId')`。
+- [`Document.getElementsByTagName()`](https://developer.mozilla.org/zh-CN/docs/Web/API/Document/getElementsByTagName)，返回页面中包含的所有已知类型元素的数组。如 `<p>`、`<a>` 等。元素类型作为参数传递给函数，即 `const elementRefArray = document.getElementsByTagName('p')`。
+
+这两种方法在旧的浏览器中比现代方法如 `querySelector()` 更好用，但没有那么方便。看一看，看看你还能找到什么其他的方法！
+
+### [创建并放置新的节点](https://developer.mozilla.org/zh-CN/docs/Learn_web_development/Core/Scripting/DOM_scripting#创建并放置新的节点)
+
+以上只是让你稍微尝试一下你可以做的事情，让我们进一步看看我们可以怎样来创建新的元素。
+
+1. 回到当前的例子，我们先获取到 [``](https://developer.mozilla.org/zh-CN/docs/Web/HTML/Reference/Elements/section) 元素的引用。在已有 script 中添加下列代码（其他代码也同样处理）：
+
+   ```js
+   const sect = document.querySelector("section");
+   ```
+
+2. 现在用 [`Document.createElement()`](https://developer.mozilla.org/zh-CN/docs/Web/API/Document/createElement) 创建一个新的段落，用与之前相同的方法赋予相同的文本：
+
+   ```js
+   const para = document.createElement("p");
+   para.textContent = "We hope you enjoyed the ride.";
+   ```
+
+3. 现在可以用 [`Node.appendChild()`](https://developer.mozilla.org/zh-CN/docs/Web/API/Node/appendChild) 方法在后面追加新的段落：
+
+   ```js
+   sect.appendChild(para);
+   ```
+
+4. 最后，在内部链接的段落中添加文本节点，完美的结束句子。首先我们要使用 [`Document.createTextNode()`](https://developer.mozilla.org/zh-CN/docs/Web/API/Document/createTextNode) 创建一个文本节点：
+
+   ```js
+   const text = document.createTextNode(
+     " — the premier source for web development knowledge.",
+   );
+   ```
+
+5. 现在获取内部连接的段落的引用，并把文本节点附加到这个节点上：
+
+   ```js
+   const linkPara = document.querySelector("p");
+   linkPara.appendChild(text);
+   ```
+
+这是给 DOM 添加节点要做的大部分工作——在构建动态界面时，你将做大量使用这些方法（我们在后面可以看到一些例子）。
+
+### [移动和删除元素](https://developer.mozilla.org/zh-CN/docs/Learn_web_development/Core/Scripting/DOM_scripting#移动和删除元素)
+
+也许有时候你想移动或从 DOM 中删除节点，这是完全可能的。
+
+如果你想把具有内部链接的段落移到 section 的底部，简单的做法是：
+
+```js
+sect.appendChild(linkPara);
+```
+
+这样可以把段落下移到 section 的底部。你可能认为它会产生第二个副本，但事实并非如此——`linkPara` 是对该段落唯一副本的引用。如果你想复制并添加它，你需要使用 [`Node.cloneNode()`](https://developer.mozilla.org/zh-CN/docs/Web/API/Node/cloneNode) 来代替。
+
+删除节点也非常的简单，至少，你拥有要删除的节点和其父节点的引用。在当前情况下，我们只要使用 [`Node.removeChild()`](https://developer.mozilla.org/zh-CN/docs/Web/API/Node/removeChild) 即可，如下：
+
+```js
+sect.removeChild(linkPara);
+```
+
+当你想仅通过节点自身的引用来删除它时，这也是很常见的。你可以使用 [`Element.remove()`](https://developer.mozilla.org/zh-CN/docs/Web/API/Element/remove)：
+
+```js
+linkPara.remove();
+```
+
+此方法在较旧的浏览器中不受支持，它们没有方法告诉一个节点删除自己，所以你必须这样做：
+
+```js
+linkPara.parentNode.removeChild(linkPara);
+```
+
+###  	[操作样式](https://developer.mozilla.org/zh-CN/docs/Learn_web_development/Core/Scripting/DOM_scripting#操作样式)
+
+通过 JavaScript 以不同的方式来操作 CSS 样式是可能的。
+
+首先，你可以使用 [`Document.styleSheets`](https://developer.mozilla.org/zh-CN/docs/Web/API/Document/styleSheets) 来获得一个附加在文档上的所有样式表的列表，它返回一个包含 [`CSSStyleSheet`](https://developer.mozilla.org/zh-CN/docs/Web/API/CSSStyleSheet) 对象的类数组。然后你就可以根据需要添加/删除样式了。然而，我们不打算对这些功能进行扩展，因为它们是一种有点过时的、难以操作样式的方式。还有更多更简单的方法。
+
+第一种方法是直接将内联样式添加到你想动态样式的元素上。这是通过 [`HTMLElement.style`](https://developer.mozilla.org/zh-CN/docs/Web/API/HTMLElement/style) 属性实现的，它包含了文档中每个元素的内联样式信息。你可以设置这个对象的属性来直接更新元素样式。
+
+1. 作为示例，把下面的代码行加到我们的例子中：
+
+   ```
+   para.style.color = "white";
+   para.style.backgroundColor = "black";
+   para.style.padding = "10px";
+   para.style.width = "250px";
+   para.style.textAlign = "center";
+   ```
+
+# 请求获取数据
+
+## [Fetch API](https://developer.mozilla.org/zh-CN/docs/Learn_web_development/Core/Scripting/Network_requests#fetch_api)
+
+~~~js
+// 调用 `fetch()`，传入 URL。
+fetch(url)
+  // fetch() 返回一个 promise。当我们从服务器收到响应时，
+  // 会使用该响应调用 promise 的 `then()` 处理器。
+  .then((response) => {
+    // 如果请求没有成功，我们的处理器会抛出错误。
+    if (!response.ok) {
+      throw new Error(`HTTP 错误：${response.status}`);
+    }
+    // 否则（如果请求成功），我们的处理器通过调用
+    // response.text() 以获取文本形式的响应，
+    // 并立即返回 `response.text()` 返回的 promise。
+    return response.text();
+  })
+  // 若成功调用 response.text()，会使用返回的文本来调用 `then()` 处理器，
+  // 然后我们将其拷贝到 `poemDisplay` 框中。
+  .then((text) => (poemDisplay.textContent = text))
+  // 捕获可能出现的任何错误，
+  // 并在 `poemDisplay` 框中显示一条消息。
+  .catch((error) => (poemDisplay.textContent = `获取诗歌失败：${error}`));
+~~~
+
+
+
+##  [XMLHttpRequest API](https://developer.mozilla.org/zh-CN/docs/Learn_web_development/Core/Scripting/Network_requests#xmlhttprequest_api)
+
+有时，尤其是在旧的代码中，你会看到另一个名为 [`XMLHttpRequest`](https://developer.mozilla.org/zh-CN/docs/Web/API/XMLHttpRequest)（经常会被简写为“XHR”）的 API，它也用于发送 HTTP 请求。其早于 Fetch API，而且是第一个广泛用于实现 AJAX 的 API。如果可以，我们**建议你使用 Fetch**：它是一个更简单的 API，而且比 `XMLHttpRequest` 的特性更多。我们不再详细介绍使用 `XMLHttpRequest` 的示例，但我们将向你展示罐头商店示例的第一个请求的 `XMLHttpRequest` 版本：
+
+~~~js
+const request = new XMLHttpRequest();
+
+try {
+  request.open("GET", "products.json");
+
+  request.responseType = "json";
+
+  request.addEventListener("load", () => initialize(request.response));
+  request.addEventListener("error", () => console.error("XHR error"));
+
+  request.send();
+} catch (error) {
+  console.error(`XHR error ${request.status}`);
+}
+~~~
+
+# JSON
+
+## [对象和文本间的转换](https://developer.mozilla.org/zh-CN/docs/Learn_web_development/Core/Scripting/JSON#对象和文本间的转换)
+
+- [`parse()`](https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse)：以文本字符串形式接受 JSON 对象作为参数，并返回相应的对象。
+- [`stringify()`](https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify)：接收一个对象作为参数，返回一个对应的 JSON 字符串。
+
+~~~js
+async function populate() {
+  const requestURL =
+    "https://mdn.github.io/learning-area/javascript/oojs/json/superheroes.json";
+  const request = new Request(requestURL);
+
+  const response = await fetch(request);
+  const superHeroesText = await response.text();
+
+  const superHeroes = JSON.parse(superHeroesText);
+  populateHeader(superHeroes);
+  populateHeroes(superHeroes);
+}
+~~~
+
+~~~js
+let myObj = { name: "Chris", age: 38 };
+myObj;
+let myString = JSON.stringify(myObj);
+myString;
+~~~
+
+# 框架
+
+| 框架    | 浏览器支持                                 | DSL 偏好   | 支持的 DSL             |
+| :------ | :----------------------------------------- | :--------- | :--------------------- |
+| Angular | IE9+                                       | TypeScript | 基于 HTML、TypeScript  |
+| React   | 现代的浏览器（IE9+ with Polyfills）        | JSX        | JSX、TypeScript        |
+| Vue     | IE9+                                       | 基于 HTML  | 基于 HTML、JSX、Pug    |
+| Ember   | 现代的浏览器（IE9+ in Ember version 2.18） | Handlebars | Handlebars、TypeScript |
+
+  DSL 领域特定语言
+
+TypeScript是javaScript的超级.
+
+JSX是javaScript和XML
